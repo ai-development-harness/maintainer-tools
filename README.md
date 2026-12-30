@@ -16,6 +16,8 @@
 
 [ADR-H-001](docs/CORE_SUPERVISOR_BOUNDARY.md) фиксирует разделение Project Knowledge, Deterministic Core, External Supervisor и Runtime Adapters, freeze программы [#392](https://github.com/ai-development-harness/ai-development-harness-template/issues/392) и checklist защиты trust boundary. Перед изменением Core или release tooling maintainer читает это решение; оно не устанавливается в consumer-проекты.
 
+Исторические verification reports и qualification measurements перенесены в [maintainer evidence](docs/evidence/README.md). Это ненормативные доказательства; актуальные runtime contracts остаются в `ai-development-harness-template`.
+
 Canary — это контрольный проект. Его ветка `main` содержит принятую стабильную версию. Следующий релиз проверяется на отдельной копии этого проекта, поэтому сами проверки не меняют принятую базу.
 
 Под *promotion PR* ниже понимается PR, который обновляет canary до уже опубликованного релиза. Ответственный за выпуск — человек или агент, которому поручен весь выпуск, — проверяет и сливает оба PR: релизный и canary.
