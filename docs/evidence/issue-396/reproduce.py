@@ -133,6 +133,9 @@ def real_v0162_retirement_matrix() -> None:
             ".harness/docs/ISSUE_382_VERIFICATION.md",
             ".harness/docs/ISSUE_385_VERIFICATION.md",
             ".harness/docs/ISSUE_387_VERIFICATION.md",
+            ".harness/docs/RELEASE_QUALIFICATION.md",
+            ".harness/docs/INITIALIZED_UPGRADE_QUALIFICATION.md",
+            ".harness/docs/HARDENING_TEST_BUDGET.md",
         ]
         retired += [
             path.relative_to(reference).as_posix()
