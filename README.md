@@ -12,6 +12,10 @@
 | [`ai-development-harness-template`](https://github.com/ai-development-harness/ai-development-harness-template) | Хранит код Harness, релизные PR, теги и опубликованные версии |
 | [`release-canary`](https://github.com/ai-development-harness/release-canary) | Хранит пример уже настроенного проекта, на котором проверяется обновление Harness |
 
+## Архитектурные границы разработки
+
+[ADR-H-001](docs/CORE_SUPERVISOR_BOUNDARY.md) фиксирует разделение Project Knowledge, Deterministic Core, External Supervisor и Runtime Adapters, freeze программы [#392](https://github.com/ai-development-harness/ai-development-harness-template/issues/392) и checklist защиты trust boundary. Перед изменением Core или release tooling maintainer читает это решение; оно не устанавливается в consumer-проекты.
+
 Canary — это контрольный проект. Его ветка `main` содержит принятую стабильную версию. Следующий релиз проверяется на отдельной копии этого проекта, поэтому сами проверки не меняют принятую базу.
 
 Под *promotion PR* ниже понимается PR, который обновляет canary до уже опубликованного релиза. Ответственный за выпуск — человек или агент, которому поручен весь выпуск, — проверяет и сливает оба PR: релизный и canary.
