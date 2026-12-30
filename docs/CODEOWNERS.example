@@ -1,0 +1,11 @@
+# Пример для репозитория ai-development-harness-template.
+# Последнее совпадение имеет приоритет; здесь все пути ведут к одному owner.
+
+/.harness/tools/ @yarkovaleksei
+/.harness/command-transitions.json @yarkovaleksei
+/.harness/git-policy.toml @yarkovaleksei
+/.harness/harness-policy.toml @yarkovaleksei
+/.harness/harness-update.toml @yarkovaleksei
+/.claude/settings.json @yarkovaleksei
+/.codex/ @yarkovaleksei
+/.github/ @yarkovaleksei
