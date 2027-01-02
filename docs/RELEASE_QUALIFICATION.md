@@ -103,7 +103,7 @@ Exit codes:
 
 ## Bounded execution
 
-Обычный qualification gate имеет внешний timeout **300 секунд** по умолчанию. Он применяется самим canonical runner, а не только CI workflow.
+Обычный qualification gate имеет внешний timeout **600 секунд** по умолчанию. Он применяется самим canonical runner, а не только CI workflow.
 
 При timeout:
 
@@ -115,7 +115,7 @@ Exit codes:
 
 Git/preflight subprocess также bounded отдельным коротким budget, поэтому `git rev-parse` / `git status` не могут удерживать qualification бесконечно.
 
-Stress runner имеет собственный scenario timeout 300 секунд. Поэтому внешний timeout для `bounded-stress-suite` не меньше **330 секунд**: дополнительные 30 секунд предназначены для process-tree cleanup и записи machine-readable evidence.
+Stress runner имеет собственный scenario timeout 300 секунд. Поэтому внешний timeout для `bounded-stress-suite` равен `max(gate_timeout_seconds, 330)` секунд: при уменьшенном `gate_timeout_seconds` минимум **330 секунд** дают запас на process-tree cleanup и запись machine-readable evidence.
 
 Для controlled regression/self-test timeout можно уменьшить:
 
