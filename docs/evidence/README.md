@@ -21,5 +21,6 @@
 - [Issue #363 — repository hardening budget](issue-363/README.md)
 - [Issue #389 — Verification isolation и Windows CI budgets](issue-389/README.md)
 - [Issue #396 — real v0.16.2 retirement matrix](issue-396/README.md)
+- [Issue #403 — v0.16.2 upgrade matrix и distribution report](issue-403/README.md)
 
 Captured numeric fields и hashes сохранены; proof paths в `benchmark-evidence.json` обновлены только для relocation в новое хранилище. Команды восстановления fixtures запускаются из корня проверяемого template checkout, benchmark validation — из корня `maintainer-tools`. `MAINTAINER_TOOLS` и `HARNESS_TEMPLATE` задают соответствующие checkouts. Release notes должны ссылаться на issues, PR и commits вместо копирования отчётов в consumer-проекты.
