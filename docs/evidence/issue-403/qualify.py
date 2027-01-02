@@ -671,6 +671,11 @@ def candidate_hygiene_matches(files: list[str]) -> dict[str, list[str]]:
     }
 
 
+def distribution_hygiene_ok(dist: dict[str, Any]) -> bool:
+    hygiene = dist.get("candidateHygiene") or {}
+    return bool(hygiene.get("allClean")) and bool(hygiene.get("workflowCountOk"))
+
+
 def compute_distribution(
     *,
     repo_with_both: Path,
@@ -1677,8 +1682,8 @@ def run_s6_embedded_blocked(fixture_repo: Path, meta: dict[str, Any], sdir: Path
             root, action=action, target=ctx["cand"]["tag"], mirror=ctx["cand"]["mirror"],
             external_tools=None, timeout=300,
         )
-        if data.get("status") != "BLOCKED":
-            raise QualifyError(f"s6 embedded {action} expected BLOCKED, got {data.get('status')}")
+        if data.get("status") != "BLOCKED" or data.get("reasonCode") != "CURRENT_RELEASE_DRIFT" or res["returncode"] != 2:
+            raise QualifyError(f"s6 embedded {action} expected BLOCKED CURRENT_RELEASE_DRIFT rc=2, got {data.get('status')}/{data.get('reasonCode')}/rc={res['returncode']}")
         if snapshot(root) != s0:
             raise QualifyError(f"s6 embedded {action} mutated snapshot before BLOCKED")
         results[action] = {
@@ -1808,6 +1813,9 @@ def run_one_interruption(
     if point == "before_cleanup":
         if marker_data.get("retiredPresent") != pristine_count or present_on_disk != pristine_count:
             raise QualifyError(f"before_cleanup retired counts mismatch: marker={marker_data.get('retiredPresent')} disk={present_on_disk} expected={pristine_count}")
+        non_index_now = {k: v for k, v in snapshot(root).items() if k != GIT_INDEX_KEY}
+        if non_index_now == {k: v for k, v in s0.items() if k != GIT_INDEX_KEY}:
+            raise QualifyError("before_cleanup reached without partial managed writes before first retired delete")
     elif point == "during_cleanup":
         expected_left = pristine_count - nth_delete
         if marker_data.get("retiredPresent") != expected_left or present_on_disk != expected_left:
@@ -2169,7 +2177,7 @@ def main(argv: list[str] | None = None) -> int:
                 tmp_root=tmp_root / "distribution-work",
             )
             report["distribution"] = dist
-            hygiene_ok = dist["candidateHygiene"]["allClean"] and dist["candidateHygiene"]["workflowCountOk"]
+            hygiene_ok = distribution_hygiene_ok(dist)
             report["status"] = "PASS" if hygiene_ok else "FAIL"
             report["qualificationStatus"] = "DISTRIBUTION_ONLY"
             if not hygiene_ok:
@@ -2218,7 +2226,8 @@ def main(argv: list[str] | None = None) -> int:
             progress(line)
 
         report["scenarios"] = scenarios
-        all_pass = bool(scenarios) and all(s["status"] == "PASS" for s in scenarios)
+        dist_hygiene_pass = distribution_hygiene_ok(dist)
+        all_pass = bool(scenarios) and all(s["status"] == "PASS" for s in scenarios) and dist_hygiene_pass
         report["status"] = "PASS" if all_pass else "FAIL"
         is_full = (
             all_pass and not args.scenarios_explicit and len(scenarios) == len(SCENARIO_IDS)
@@ -2238,6 +2247,8 @@ def main(argv: list[str] | None = None) -> int:
         report["summary"] = summary
         report["contractsObserved"] = summarize_contracts(report)
         if not all_pass:
+            if not dist_hygiene_pass:
+                report["reasons"].append("candidate distribution hygiene checks failed")
             for s in scenarios:
                 for r in s.get("reasons", []):
                     report["reasons"].append(f"{s['id']}: {r}")

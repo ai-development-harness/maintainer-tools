@@ -148,6 +148,9 @@ class Issue403QualificationTests(unittest.TestCase):
             ".harness/docs/AGENT_CONFIGURATION.md",
         ]
         self.assertTrue(all(not v for v in self.q.candidate_hygiene_matches(clean).values()))
+        self.assertTrue(self.q.distribution_hygiene_ok({"candidateHygiene": {"allClean": True, "workflowCountOk": True}}))
+        self.assertFalse(self.q.distribution_hygiene_ok({"candidateHygiene": {"allClean": False, "workflowCountOk": True}}))
+        self.assertFalse(self.q.distribution_hygiene_ok({"candidateHygiene": {"allClean": True, "workflowCountOk": False}}))
 
     def test_cli_conflicts_and_unknown_scenarios_rejected_early(self) -> None:
         with tempfile.TemporaryDirectory() as td, contextlib.redirect_stderr(io.StringIO()):
